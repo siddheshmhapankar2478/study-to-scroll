@@ -7,7 +7,8 @@ export type RootStackParamList = {
   Login: undefined;
   SignUp: undefined;
   Permissions: undefined;
-  Dashboard: undefined;
+  Focus: undefined;
+  LockedApps: undefined;
 };
 
 export type ScreenProps<Name extends keyof RootStackParamList> = NativeStackScreenProps<

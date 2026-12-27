@@ -30,7 +30,7 @@ export default function LoginScreen({ navigation }: ScreenProps<'Login'>) {
     try {
       const result = await login(email.trim(), password);
       await saveLogin(result);
-      // Saving the user makes Navigation open Permissions or Dashboard.
+      // Saving the user makes Navigation open Permissions or Focus.
       dispatch(setSession({ user: result.user, token: result.token }));
       dispatch(setSnackbar({ message: `Logged in as ${result.user.email}`, type: 'success' }));
     } catch (error) {

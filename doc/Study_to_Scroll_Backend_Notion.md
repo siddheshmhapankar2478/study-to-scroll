@@ -239,6 +239,13 @@ Deletes everything about the user and returns `204`.
 
 ### 5.3 Sessions
 
+> **Built so far — the simple version.** It differs from the plan below:
+> - `GET /me` returns `user`, `balance`, `session` and `rules` (session minutes and gems per session).
+> - `POST /sessions` starts a session and returns `{ id, secondsLeft, gemsToEarn }`.
+> - `POST /sessions/end` (no id) ends the running session: 30 gems if the full 30 minutes passed, 0 if not.
+> - No heartbeat, no rows of sessions, no bonus gems. The balance is the sum of gems earned.
+> - `SESSION_MINUTES=1` in `.env` shortens sessions for testing by hand.
+
 #### `POST /sessions`
 
 No request body. Returns `201`. Also ends any running unlock.

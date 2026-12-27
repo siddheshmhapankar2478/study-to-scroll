@@ -25,3 +25,11 @@ export async function findUserByEmail(email: string): Promise<UserRow | undefine
   const row = rows[0];
   return row && { id: row.id, email: row.email, passwordHash: row.password_hash };
 }
+
+export async function findUserById(id: number) {
+  const [rows] = await db.execute<RowDataPacket[]>('SELECT id, email FROM users WHERE id = ?', [
+    id,
+  ]);
+  const row = rows[0];
+  return row && { id: Number(row.id), email: row.email as string };
+}

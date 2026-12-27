@@ -8,6 +8,15 @@ const tables = [
     password_hash VARCHAR(255) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP())
   )`,
+  // One row per focus session. It is running while ended_at is empty.
+  `CREATE TABLE IF NOT EXISTS sessions (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    started_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+    ended_at DATETIME NULL,
+    gems_earned INT NOT NULL DEFAULT 0,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+  )`,
 ];
 
 export async function migrate() {

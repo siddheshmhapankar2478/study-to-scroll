@@ -1,7 +1,8 @@
 import React from 'react';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import DashboardScreen from '../screens/DashboardScreen';
+import FocusScreen from '../screens/FocusScreen';
+import LockedAppsScreen from '../screens/LockedAppsScreen';
 import LoginScreen from '../screens/LoginScreen';
 import PermissionsScreen from '../screens/PermissionsScreen';
 import SignUpScreen from '../screens/SignUpScreen';
@@ -10,6 +11,7 @@ import WelcomeScreen from '../screens/WelcomeScreen';
 import { selectHasAllPermissions } from '../redux/slices/permissionsSlice';
 import { useAppSelector } from '../redux/store';
 import { colors } from '../theme/colors';
+import { fontFamily } from '../theme/fonts';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -41,7 +43,22 @@ export default function Navigation() {
         ) : !hasAllPermissions ? (
           <Stack.Screen name="Permissions" component={PermissionsScreen} />
         ) : (
-          <Stack.Screen name="Dashboard" component={DashboardScreen} />
+          <>
+            <Stack.Screen name="Focus" component={FocusScreen} />
+            <Stack.Screen
+              name="LockedApps"
+              component={LockedAppsScreen}
+              // The only screen with the phone's own top bar, for its title and back arrow.
+              options={{
+                headerShown: true,
+                title: 'Locked apps',
+                headerStyle: { backgroundColor: colors.background },
+                headerTintColor: colors.text,
+                headerTitleStyle: { fontFamily, fontWeight: '700' },
+                headerShadowVisible: false,
+              }}
+            />
+          </>
         )}
       </Stack.Navigator>
     </NavigationContainer>

@@ -97,7 +97,9 @@ One screen that asks for one permission at a time, like Regain.
 
 **Goes to:** Focus, once every permission is allowed.
 
-### 3.4 Focus (tab 1)
+### 3.4 Focus (tab 1) — simple version built
+
+Built so far: gem balance, the timer ring, Start and End, and a Log out link where the profile circle will go. The session rows, heartbeats and Profile sheet below are not built.
 
 The home screen. It has three states and never navigates away.
 
@@ -125,7 +127,9 @@ The home screen. It has three states and never navigates away.
 - If an unlock is running, Start asks for confirmation because it ends that unlock.
 - If the internet drops, show “Reconnect to keep your session”.
 
-### 3.5 Blocks (tab 2)
+### 3.5 Blocks (tab 2) — simple version built
+
+Built so far: a **Locked apps** screen opened from Focus (not a tab yet). It lists the phone's apps with a switch each and saves the choice on the phone only. The status lines, suggested apps, sheets and `PUT /me/blocked-apps` below are not built.
 
 The list of locked apps, like Regain's Blocks tab.
 
