@@ -1,0 +1,13 @@
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+// Every screen in the app, with the values it needs when opened (none yet).
+export type RootStackParamList = {
+  Welcome: undefined;
+  Login: undefined;
+  SignUp: undefined;
+};
+
+export type ScreenProps<Name extends keyof RootStackParamList> = NativeStackScreenProps<
+  RootStackParamList,
+  Name
+>;
