@@ -3,6 +3,7 @@ import AuthLayout from '../components/AuthLayout';
 import Button from '../components/Button';
 import TextField from '../components/TextField';
 import type { ScreenProps } from '../navigation/types';
+import { setSession } from '../redux/slices/userSlice';
 import { setSnackbar } from '../redux/slices/utilsSlice';
 import { useAppDispatch } from '../redux/store';
 import { login } from '../utils/api';
@@ -26,8 +27,10 @@ export default function LoginScreen({ navigation }: ScreenProps<'Login'>) {
 
     setIsSending(true);
     try {
-      const { user } = await login(email.trim(), password);
-      // TODO: save the tokens and open the next screen once it exists.
+      const { user, accessToken } = await login(email.trim(), password);
+      // Saving the user makes Navigation open Permissions or Dashboard.
+      // TODO: keep the refresh token in encrypted storage so the login survives a restart.
+      dispatch(setSession({ user, accessToken }));
       dispatch(setSnackbar({ message: `Logged in as ${user.email}`, type: 'success' }));
     } catch (error) {
       dispatch(setSnackbar({ message: (error as Error).message, type: 'error' }));

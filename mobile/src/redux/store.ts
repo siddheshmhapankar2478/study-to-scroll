@@ -1,8 +1,9 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
+import userReducer from './slices/userSlice';
 import utilsReducer from './slices/utilsSlice';
 
-export const store = configureStore({ reducer: { utils: utilsReducer } });
+export const store = configureStore({ reducer: { user: userReducer, utils: utilsReducer } });
 
 export type RootState = ReturnType<typeof store.getState>;
 

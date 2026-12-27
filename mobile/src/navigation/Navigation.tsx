@@ -1,9 +1,12 @@
 import React from 'react';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import DashboardScreen from '../screens/DashboardScreen';
 import LoginScreen from '../screens/LoginScreen';
+import PermissionsScreen from '../screens/PermissionsScreen';
 import SignUpScreen from '../screens/SignUpScreen';
 import WelcomeScreen from '../screens/WelcomeScreen';
+import { useAppSelector } from '../redux/store';
 import { colors } from '../theme/colors';
 import type { RootStackParamList } from './types';
 
@@ -16,12 +19,25 @@ const theme = {
 };
 
 export default function Navigation() {
+  const isLoggedIn = useAppSelector(state => state.user.user !== null);
+  const hasAllPermissions = useAppSelector(state => state.user.hasAllPermissions);
+
+  // Only the screens for the current state exist, so the app moves by itself
+  // when the user logs in, allows the permissions, or logs out.
   return (
     <NavigationContainer theme={theme}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Welcome" component={WelcomeScreen} />
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="SignUp" component={SignUpScreen} />
+        {!isLoggedIn ? (
+          <>
+            <Stack.Screen name="Welcome" component={WelcomeScreen} />
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="SignUp" component={SignUpScreen} />
+          </>
+        ) : !hasAllPermissions ? (
+          <Stack.Screen name="Permissions" component={PermissionsScreen} />
+        ) : (
+          <Stack.Screen name="Dashboard" component={DashboardScreen} />
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );
