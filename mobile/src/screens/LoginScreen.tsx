@@ -3,7 +3,9 @@ import AuthLayout from '../components/AuthLayout';
 import Button from '../components/Button';
 import TextField from '../components/TextField';
 import type { ScreenProps } from '../navigation/types';
-import { showNotConnected } from '../utils/notConnected';
+import { setSnackbar } from '../redux/slices/utilsSlice';
+import { useAppDispatch } from '../redux/store';
+import { login } from '../utils/api';
 import { checkEmail } from '../utils/validation';
 
 export default function LoginScreen({ navigation }: ScreenProps<'Login'>) {
@@ -11,14 +13,27 @@ export default function LoginScreen({ navigation }: ScreenProps<'Login'>) {
   const [password, setPassword] = useState('');
   // Errors stay hidden until the first try, then update while typing.
   const [hasTried, setHasTried] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const dispatch = useAppDispatch();
 
   const emailError = checkEmail(email);
   const passwordError = password ? undefined : 'Enter your password';
 
-  const submit = () => {
+  const submit = async () => {
     setHasTried(true);
     if (emailError || passwordError) return;
-    showNotConnected();
+    if (isSending) return;
+
+    setIsSending(true);
+    try {
+      const { user } = await login(email.trim(), password);
+      // TODO: save the tokens and open the next screen once it exists.
+      dispatch(setSnackbar({ message: `Logged in as ${user.email}`, type: 'success' }));
+    } catch (error) {
+      dispatch(setSnackbar({ message: (error as Error).message, type: 'error' }));
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -48,7 +63,7 @@ export default function LoginScreen({ navigation }: ScreenProps<'Login'>) {
         autoComplete="current-password"
         onSubmitEditing={submit}
       />
-      <Button label="Log in" onPress={submit} />
+      <Button label={isSending ? 'Logging in…' : 'Log in'} onPress={submit} disabled={isSending} />
     </AuthLayout>
   );
 }

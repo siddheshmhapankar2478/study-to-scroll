@@ -1,5 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
+import { authRouter } from './routes/authRoutes';
+import { errorHandler } from './errors';
 
 export function createApp() {
   const app = express();
@@ -9,6 +11,8 @@ export function createApp() {
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+  app.use('/auth', authRouter);
 
+  app.use(errorHandler);
   return app;
 }

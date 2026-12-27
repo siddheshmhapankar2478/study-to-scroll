@@ -3,7 +3,9 @@ import AuthLayout from '../components/AuthLayout';
 import Button from '../components/Button';
 import TextField from '../components/TextField';
 import type { ScreenProps } from '../navigation/types';
-import { showNotConnected } from '../utils/notConnected';
+import { setSnackbar } from '../redux/slices/utilsSlice';
+import { useAppDispatch } from '../redux/store';
+import { register } from '../utils/api';
 import { checkEmail, checkNewPassword, MIN_PASSWORD_LENGTH } from '../utils/validation';
 
 export default function SignUpScreen({ navigation }: ScreenProps<'SignUp'>) {
@@ -11,19 +13,32 @@ export default function SignUpScreen({ navigation }: ScreenProps<'SignUp'>) {
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [hasTried, setHasTried] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const dispatch = useAppDispatch();
 
   const emailError = checkEmail(email);
   const passwordError = checkNewPassword(password);
   const confirmationError = confirmation === password ? undefined : 'Passwords do not match';
 
-  const submit = () => {
-    setHasTried(true);
-    if (emailError || passwordError || confirmationError) return;
-    showNotConnected();
-  };
-
   // Returns to Login if it is open underneath, otherwise swaps this screen for it.
   const goToLogin = () => navigation.popTo('Login');
+
+  const submit = async () => {
+    setHasTried(true);
+    if (emailError || passwordError || confirmationError) return;
+    if (isSending) return;
+
+    setIsSending(true);
+    try {
+      await register(email.trim(), password);
+      dispatch(setSnackbar({ message: 'Account created. Log in to continue.', type: 'success' }));
+      goToLogin();
+    } catch (error) {
+      dispatch(setSnackbar({ message: (error as Error).message, type: 'error' }));
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   return (
     <AuthLayout
@@ -61,7 +76,7 @@ export default function SignUpScreen({ navigation }: ScreenProps<'SignUp'>) {
         autoComplete="new-password"
         onSubmitEditing={submit}
       />
-      <Button label="Sign up" onPress={submit} />
+      <Button label={isSending ? 'Signing up…' : 'Sign up'} onPress={submit} disabled={isSending} />
     </AuthLayout>
   );
 }

@@ -8,6 +8,7 @@ type Props = {
   onPress: () => void;
   // primary: filled. secondary: outlined. tertiary: text only, like a link.
   variant?: 'primary' | 'secondary' | 'tertiary';
+  disabled?: boolean;
 };
 
 const LABEL_COLORS = {
@@ -16,19 +17,21 @@ const LABEL_COLORS = {
   tertiary: colors.accent,
 };
 
-export default function Button({ label, onPress, variant = 'primary' }: Props) {
+export default function Button({ label, onPress, variant = 'primary', disabled = false }: Props) {
   const isTertiary = variant === 'tertiary';
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         variant === 'secondary' && styles.secondary,
         isTertiary && styles.tertiary,
         pressed && styles.pressed,
+        disabled && styles.disabled,
       ]}
     >
       <ResponsiveText size={isTertiary ? 15 : 17} fontWeight="700" color={LABEL_COLORS[variant]}>
@@ -50,4 +53,5 @@ const styles = StyleSheet.create({
   secondary: { backgroundColor: 'transparent', borderColor: colors.border },
   tertiary: { backgroundColor: 'transparent', borderColor: 'transparent', padding: 8 },
   pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
+  disabled: { opacity: 0.5 },
 });

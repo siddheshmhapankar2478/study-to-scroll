@@ -2,7 +2,7 @@
 
 Earn Instagram time by studying. Android app (React Native) with a Node.js, Express and MySQL backend.
 
-Status: initial setup only. No features yet.
+Status: the API has register and login. The app does not call them yet.
 
 ## Backend
 
@@ -13,10 +13,13 @@ cd backend
 npm install
 cp .env.example .env   # then fill it in
 npm run services       # starts MySQL on port 3307 and Redis
+npm run migrate        # creates the database tables
 npm run dev            # http://localhost:4000/health
 ```
 
 Stop MySQL and Redis with `npm run services:stop`.
+
+Run the tests with `npm test`. They use the `TEST_DATABASE_URL` database.
 
 ## Mobile (Android)
 
