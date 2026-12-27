@@ -81,7 +81,7 @@ There is no separate Wallet, Settings, Active Session or Session Result screen. 
 - Permissions, if any permission is missing.
 - Focus, otherwise.
 
-### 3.3 Permissions
+### 3.3 Permissions — built
 
 One screen that asks for one permission at a time, like Regain.
 

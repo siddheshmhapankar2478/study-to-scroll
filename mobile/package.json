@@ -34,6 +34,14 @@
     "prettier": "2.8.8",
     "typescript": "^6.0.3"
   },
+  "codegenConfig": {
+    "name": "AppSpecs",
+    "type": "modules",
+    "jsSrcsDir": "src/specs",
+    "android": {
+      "javaPackageName": "com.studytoscroll.specs"
+    }
+  },
   "engines": {
     "node": ">= 22.11.0"
   }

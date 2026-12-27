@@ -6,6 +6,7 @@ import LoginScreen from '../screens/LoginScreen';
 import PermissionsScreen from '../screens/PermissionsScreen';
 import SignUpScreen from '../screens/SignUpScreen';
 import WelcomeScreen from '../screens/WelcomeScreen';
+import { selectHasAllPermissions } from '../redux/slices/permissionsSlice';
 import { useAppSelector } from '../redux/store';
 import { colors } from '../theme/colors';
 import type { RootStackParamList } from './types';
@@ -20,7 +21,7 @@ const theme = {
 
 export default function Navigation() {
   const isLoggedIn = useAppSelector(state => state.user.user !== null);
-  const hasAllPermissions = useAppSelector(state => state.user.hasAllPermissions);
+  const hasAllPermissions = useAppSelector(selectHasAllPermissions);
 
   // Only the screens for the current state exist, so the app moves by itself
   // when the user logs in, allows the permissions, or logs out.
