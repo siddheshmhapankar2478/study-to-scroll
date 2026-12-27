@@ -29,7 +29,7 @@ Redis is no longer needed. Login attempts are limited in the API's own memory.
 | Session fails after silence of | 2 minutes |
 | Unlock options | 5, 10 or 15 minutes |
 | Cost | 1 gem per minute |
-| Access token / refresh token lifetime | 15 minutes / 30 days |
+| Login token lifetime | 30 days |
 
 Unlocks run continuously without pausing. Unused minutes are not refunded.
 
@@ -50,17 +50,9 @@ There are **6 tables**. Deleting a user deletes all of their data. All times are
 | `password_hash` | VARCHAR(255) | Argon2 hash |
 | `created_at` | DATETIME | |
 
-### 2.2 `refresh_tokens`
+### 2.2 `refresh_tokens` — removed
 
-Keeps a user logged in.
-
-| Column | Type | Notes |
-|---|---|---|
-| `id` | BIGINT, primary key | |
-| `user_id` | BIGINT → `users.id` | |
-| `token_hash` | CHAR(64), unique | The token itself is never stored |
-| `expires_at` | DATETIME | 30 days after it is created |
-| `revoked_at` | DATETIME, nullable | Set when the token is used or the user logs out |
+Not used. A login is one signed token, so nothing is stored for it.
 
 ### 2.3 `blocked_apps`
 
@@ -119,10 +111,10 @@ Every gem earned or spent. Rows are only added, never changed. The balance is th
 
 Every endpoint sends and receives JSON. Times are UTC, such as `2026-12-27T09:30:00.000Z`.
 
-All endpoints need this header, except `/health` and the four `/auth` endpoints:
+All endpoints need this header, except `/health` and the two `/auth` endpoints:
 
 ```http
-Authorization: Bearer <accessToken>
+Authorization: Bearer <token>
 ```
 
 Every error has the same shape:
@@ -149,14 +141,12 @@ Every error has the same shape:
 
 ## 4. API Endpoints
 
-There are **11 endpoints**, plus `/health`.
+There are **9 endpoints**, plus `/health`.
 
 | Method | Endpoint | What it does | Called from |
 |---|---|---|---|
 | `POST` | `/auth/register` | Create an account | Sign up |
 | `POST` | `/auth/login` | Log in | Log in |
-| `POST` | `/auth/refresh` | Get a new access token | Automatic |
-| `POST` | `/auth/logout` | Log out this phone | Profile sheet |
 | `GET` | `/me` | Get everything the app needs to draw | App open |
 | `PUT` | `/me/blocked-apps` | Save the locked apps | Blocks |
 | `DELETE` | `/me` | Delete the account | Profile sheet |
@@ -187,28 +177,13 @@ Response — `201` for register, `200` for login:
 ```json
 {
   "user": { "id": 1, "email": "asha@example.com" },
-  "accessToken": "eyJhbGciOi...",
-  "refreshToken": "q8Zk2v..."
+  "token": "eyJhbGciOi..."
 }
 ```
 
 **Errors:** `409 email_taken`, `401 invalid_credentials`.
 
-#### `POST /auth/refresh`
-
-Request:
-
-```json
-{ "refreshToken": "q8Zk2v..." }
-```
-
-Returns `200` with a new `accessToken` and `refreshToken`. The old refresh token stops working.
-
-**Error:** `401 invalid_refresh_token`. The user must log in again.
-
-#### `POST /auth/logout`
-
-Takes the same body as refresh and returns `204`.
+Logging out needs no endpoint: the app deletes its saved token.
 
 ### 5.2 Profile
 
@@ -354,9 +329,11 @@ Returns `201`:
 
 ### 6.1 Staying Logged In
 
-1. Login returns an access token (15 minutes) and a refresh token (30 days).
-2. When the access token expires, the app calls `/auth/refresh` and gets a new pair.
-3. A refresh token works once. Using an old one returns `401`.
+1. Login returns one token that lasts 30 days.
+2. The app keeps it in encrypted storage and sends it with every request.
+3. Logging out deletes it from the phone. After 30 days the server answers `401` and the user logs in again.
+
+This is the simple version. The server cannot cancel a token early; short-lived tokens with a refresh token would add that.
 
 ### 6.2 Earning Gems
 

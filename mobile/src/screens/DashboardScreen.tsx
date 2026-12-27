@@ -6,10 +6,15 @@ import ResponsiveText from '../components/ResponsiveText';
 import { logOut } from '../redux/slices/userSlice';
 import { useAppDispatch, useAppSelector } from '../redux/store';
 import { colors } from '../theme/colors';
+import { clearLogin } from '../utils/savedLogin';
 
 // TODO: dummy screen. The real one has the focus timer and gem balance.
 export default function DashboardScreen() {
   const dispatch = useAppDispatch();
+  const logOutOfApp = async () => {
+    await clearLogin();
+    dispatch(logOut());
+  };
   const email = useAppSelector(state => state.user.user?.email);
 
   return (
@@ -22,7 +27,7 @@ export default function DashboardScreen() {
           Dummy screen. Logged in as {email}
         </ResponsiveText>
       </View>
-      <Button label="Log out" variant="secondary" onPress={() => dispatch(logOut())} />
+      <Button label="Log out" variant="secondary" onPress={logOutOfApp} />
     </SafeAreaView>
   );
 }

@@ -5,6 +5,7 @@ import DashboardScreen from '../screens/DashboardScreen';
 import LoginScreen from '../screens/LoginScreen';
 import PermissionsScreen from '../screens/PermissionsScreen';
 import SignUpScreen from '../screens/SignUpScreen';
+import SplashScreen from '../screens/SplashScreen';
 import WelcomeScreen from '../screens/WelcomeScreen';
 import { selectHasAllPermissions } from '../redux/slices/permissionsSlice';
 import { useAppSelector } from '../redux/store';
@@ -20,6 +21,7 @@ const theme = {
 };
 
 export default function Navigation() {
+  const isRestored = useAppSelector(state => state.user.isRestored);
   const isLoggedIn = useAppSelector(state => state.user.user !== null);
   const hasAllPermissions = useAppSelector(selectHasAllPermissions);
 
@@ -28,7 +30,9 @@ export default function Navigation() {
   return (
     <NavigationContainer theme={theme}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {!isLoggedIn ? (
+        {!isRestored ? (
+          <Stack.Screen name="Splash" component={SplashScreen} />
+        ) : !isLoggedIn ? (
           <>
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />

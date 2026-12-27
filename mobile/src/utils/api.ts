@@ -5,8 +5,8 @@ const TIMEOUT_MS = 10000;
 
 export type AuthResult = {
   user: { id: number; email: string };
-  accessToken: string;
-  refreshToken: string;
+  // Proves who the user is. Sent with every request that needs a login.
+  token: string;
 };
 
 // Sends JSON and returns the reply. On any failure it throws an Error

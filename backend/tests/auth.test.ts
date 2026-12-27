@@ -19,8 +19,7 @@ test('register creates an account and logs the user in', async () => {
 
   expect(response.status).toBe(201);
   expect(response.body.user).toEqual({ id: expect.any(Number), email: account.email });
-  expect(response.body.accessToken).toEqual(expect.any(String));
-  expect(response.body.refreshToken).toEqual(expect.any(String));
+  expect(response.body.token).toEqual(expect.any(String));
 
   const [rows] = await db.query('SELECT password_hash FROM users');
   expect((rows as { password_hash: string }[])[0]?.password_hash).toMatch(/^\$argon2/);
@@ -50,7 +49,7 @@ test('login works with the right password', async () => {
   const response = await request(app).post('/auth/login').send(account);
   expect(response.status).toBe(200);
   expect(response.body.user.email).toBe(account.email);
-  expect(response.body.accessToken).toEqual(expect.any(String));
+  expect(response.body.token).toEqual(expect.any(String));
 });
 
 test('login gives the same error for a wrong password and an unknown email', async () => {

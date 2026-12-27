@@ -7,6 +7,7 @@ import { setSession } from '../redux/slices/userSlice';
 import { setSnackbar } from '../redux/slices/utilsSlice';
 import { useAppDispatch } from '../redux/store';
 import { login } from '../utils/api';
+import { saveLogin } from '../utils/savedLogin';
 import { checkEmail } from '../utils/validation';
 
 export default function LoginScreen({ navigation }: ScreenProps<'Login'>) {
@@ -27,11 +28,11 @@ export default function LoginScreen({ navigation }: ScreenProps<'Login'>) {
 
     setIsSending(true);
     try {
-      const { user, accessToken } = await login(email.trim(), password);
+      const result = await login(email.trim(), password);
+      await saveLogin(result);
       // Saving the user makes Navigation open Permissions or Dashboard.
-      // TODO: keep the refresh token in encrypted storage so the login survives a restart.
-      dispatch(setSession({ user, accessToken }));
-      dispatch(setSnackbar({ message: `Logged in as ${user.email}`, type: 'success' }));
+      dispatch(setSession({ user: result.user, token: result.token }));
+      dispatch(setSnackbar({ message: `Logged in as ${result.user.email}`, type: 'success' }));
     } catch (error) {
       dispatch(setSnackbar({ message: (error as Error).message, type: 'error' }));
     } finally {

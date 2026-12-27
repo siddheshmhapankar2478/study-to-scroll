@@ -8,14 +8,6 @@ const tables = [
     password_hash VARCHAR(255) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP())
   )`,
-  `CREATE TABLE IF NOT EXISTS refresh_tokens (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    user_id BIGINT NOT NULL,
-    token_hash CHAR(64) NOT NULL UNIQUE,
-    expires_at DATETIME NOT NULL,
-    revoked_at DATETIME NULL,
-    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-  )`,
 ];
 
 export async function migrate() {

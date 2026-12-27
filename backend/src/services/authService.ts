@@ -1,25 +1,22 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
 import { config } from '../config';
-import { ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS } from '../constants';
+import { TOKEN_DAYS } from '../constants';
 import { ApiError } from '../errors';
-import { saveRefreshToken } from '../repositories/refreshTokenRepository';
 import { createUser, findUserByEmail } from '../repositories/userRepository';
 
 type User = { id: number; email: string };
 
-// Logs the user in: a short-lived access token plus a refresh token.
-// Only a hash of the refresh token is saved, so a leaked database cannot log anyone in.
-async function createTokens(user: User) {
-  const accessToken = jwt.sign({}, config.jwtSecret, {
+// Logs the user in. The token is a signed note saying "this is user 12" that
+// the app sends with every request. Only the server can sign one, so nothing
+// about it is saved in the database.
+function logIn(user: User) {
+  const token = jwt.sign({}, config.jwtSecret, {
     subject: String(user.id),
-    expiresIn: `${ACCESS_TOKEN_MINUTES}m`,
+    expiresIn: `${TOKEN_DAYS}d`,
   });
-  const refreshToken = randomBytes(32).toString('base64url');
-  const tokenHash = createHash('sha256').update(refreshToken).digest('hex');
-  await saveRefreshToken(user.id, tokenHash, REFRESH_TOKEN_DAYS);
-  return { user, accessToken, refreshToken };
+  return { user, token };
 }
 
 export async function register(email: string, password: string) {
@@ -27,7 +24,7 @@ export async function register(email: string, password: string) {
   if (id === undefined) {
     throw new ApiError(409, 'email_taken', 'This email already has an account');
   }
-  return createTokens({ id, email });
+  return logIn({ id, email });
 }
 
 // Checked when the email has no account, so a wrong email takes as long as a wrong password.
@@ -42,5 +39,5 @@ export async function login(email: string, password: string) {
   if (!user || !isPasswordRight) {
     throw new ApiError(401, 'invalid_credentials', 'Wrong email or password');
   }
-  return createTokens({ id: user.id, email: user.email });
+  return logIn({ id: user.id, email: user.email });
 }

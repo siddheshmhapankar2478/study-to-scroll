@@ -211,8 +211,8 @@ The test phone is a **Realme 12+ 5G**. The app cannot check the auto-launch sett
 
 | Data | Where |
 |---|---|
-| Refresh token | Encrypted storage (Keychain library) |
-| Access token, balance and session | Memory only, in Redux |
+| Login token and the user's email | Encrypted storage (Keychain library) |
+| Balance and session | Memory only, in Redux |
 | Locked apps and running unlocks | A small local copy, so the lock works when the app is closed |
 
 ---
