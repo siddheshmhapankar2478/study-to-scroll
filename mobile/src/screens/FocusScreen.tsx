@@ -8,6 +8,7 @@ import type { ScreenProps } from '../navigation/types';
 import { logOut } from '../redux/slices/userSlice';
 import { setSnackbar } from '../redux/slices/utilsSlice';
 import { useAppDispatch } from '../redux/store';
+import NativeLockedApps from '../specs/NativeLockedApps';
 import { colors } from '../theme/colors';
 import { endSession, getMe, startSession } from '../utils/api';
 import type { Me } from '../utils/api';
@@ -45,7 +46,11 @@ export default function FocusScreen({ navigation }: ScreenProps<'Focus'>) {
       const me = await getMe();
       setBalance(me.balance);
       setRules(me.rules);
-      setEndsAt(me.session ? Date.now() + me.session.secondsLeft * 1000 : undefined);
+      const sessionEndsAt = me.session ? Date.now() + me.session.secondsLeft * 1000 : undefined;
+      setEndsAt(sessionEndsAt);
+      // Keeps the lock in step: while a session runs, no app stays unlocked.
+      if (sessionEndsAt) NativeLockedApps.sessionStarted(sessionEndsAt);
+      else NativeLockedApps.sessionEnded();
     } catch (error) {
       showError(error);
     } finally {
@@ -53,21 +58,41 @@ export default function FocusScreen({ navigation }: ScreenProps<'Focus'>) {
     }
   }, [showError]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  // Loads when the screen opens and each time the user comes back to it, so
+  // gems spent on the Locked apps screen show up here.
+  useEffect(() => navigation.addListener('focus', load), [navigation, load]);
 
   const start = async () => {
     setIsBusy(true);
     try {
       const { session } = await startSession();
       setLastEarned(undefined);
-      setEndsAt(Date.now() + session.secondsLeft * 1000);
+      const sessionEndsAt = Date.now() + session.secondsLeft * 1000;
+      setEndsAt(sessionEndsAt);
+      // A session locks every app again, even ones unlocked with gems.
+      NativeLockedApps.sessionStarted(sessionEndsAt);
     } catch (error) {
       showError(error);
     } finally {
       setIsBusy(false);
     }
+  };
+
+  // Warns first if starting would end an unlock the user paid for.
+  const confirmStart = async () => {
+    const lockedApps = await NativeLockedApps.getLockedApps();
+    if (!lockedApps.some(app => app.unlockedUntil > Date.now())) {
+      start();
+      return;
+    }
+    Alert.alert(
+      'Start session?',
+      'Your unlocked apps will be locked again. Unused minutes are not refunded.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Start session', onPress: start },
+      ],
+    );
   };
 
   const end = useCallback(async () => {
@@ -77,6 +102,7 @@ export default function FocusScreen({ navigation }: ScreenProps<'Focus'>) {
       setBalance(result.balance);
       setLastEarned(result.gemsEarned);
       setEndsAt(undefined);
+      NativeLockedApps.sessionEnded();
     } catch (error) {
       showError(error);
     } finally {
@@ -123,7 +149,7 @@ export default function FocusScreen({ navigation }: ScreenProps<'Focus'>) {
         : lastEarned > 0
         ? `You earned ${lastEarned} gems. Ready for another?`
         : 'Session ended early, so no gems this time.';
-    button = <Button label="Start focus timer" onPress={start} disabled={isBusy} />;
+    button = <Button label="Start focus timer" onPress={confirmStart} disabled={isBusy} />;
   }
 
   return (

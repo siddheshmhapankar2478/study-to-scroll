@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
 import { config } from '../src/config';
-import { GEMS_PER_SESSION } from '../src/constants';
+import { GEMS_PER_SESSION, GEMS_PER_UNLOCK, UNLOCK_MINUTES } from '../src/constants';
 import { db } from '../src/db';
 import { migrate } from '../src/migrate';
 
@@ -44,8 +44,19 @@ test('a new user has no gems and no session', async () => {
     user: { id: expect.any(Number), email: 'ravi@example.com' },
     balance: 0,
     session: null,
-    rules: { sessionMinutes: config.sessionMinutes, gemsPerSession: GEMS_PER_SESSION },
+    rules: {
+      sessionMinutes: config.sessionMinutes,
+      gemsPerSession: GEMS_PER_SESSION,
+      unlockMinutes: UNLOCK_MINUTES,
+      gemsPerUnlock: GEMS_PER_UNLOCK,
+    },
   });
+});
+
+test('unlocking an app needs enough gems', async () => {
+  const response = await post('/unlocks').send({ packageName: 'com.instagram.android' });
+  expect(response.status).toBe(409);
+  expect(response.body.error.code).toBe('not_enough_gems');
 });
 
 test('ending a session early earns nothing', async () => {
@@ -85,4 +96,35 @@ test('finishing a session earns gems, once', async () => {
   const me = await get('/me');
   expect(me.body.balance).toBe(GEMS_PER_SESSION);
   expect(me.body.session).toBeNull();
+});
+
+test('unlocking an app spends gems', async () => {
+  const response = await post('/unlocks').send({ packageName: 'com.instagram.android' });
+  expect(response.status).toBe(201);
+  expect(response.body).toEqual({
+    minutes: UNLOCK_MINUTES,
+    balance: GEMS_PER_SESSION - GEMS_PER_UNLOCK,
+  });
+
+  const me = await get('/me');
+  expect(me.body.balance).toBe(GEMS_PER_SESSION - GEMS_PER_UNLOCK);
+});
+
+test('two unlocks at the same moment cannot spend the same gems', async () => {
+  // Leave exactly enough gems for one unlock.
+  await db.query('UPDATE unlocks SET gems_spent = ?', [GEMS_PER_SESSION - GEMS_PER_UNLOCK]);
+
+  const replies = await Promise.all([
+    post('/unlocks').send({ packageName: 'com.a' }),
+    post('/unlocks').send({ packageName: 'com.b' }),
+  ]);
+  expect(replies.map(reply => reply.status).sort()).toEqual([201, 409]);
+  expect((await get('/me')).body.balance).toBe(0);
+});
+
+test('an app cannot be unlocked during a focus session', async () => {
+  await post('/sessions');
+  const response = await post('/unlocks').send({ packageName: 'com.instagram.android' });
+  expect(response.status).toBe(409);
+  expect(response.body.error.code).toBe('session_active');
 });

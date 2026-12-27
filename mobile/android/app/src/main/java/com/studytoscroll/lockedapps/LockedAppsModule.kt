@@ -1,6 +1,5 @@
 package com.studytoscroll.lockedapps
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
@@ -13,13 +12,12 @@ import com.facebook.react.bridge.ReadableArray
 import com.studytoscroll.specs.NativeLockedAppsSpec
 import java.io.ByteArrayOutputStream
 
-// Lists the apps on the phone and remembers which ones the user locked.
+// Lets the screens list the phone's apps and change what is locked.
 // The JavaScript side is src/specs/NativeLockedApps.ts.
 class LockedAppsModule(private val context: ReactApplicationContext) :
     NativeLockedAppsSpec(context) {
 
-  // Saved on the phone, so the lock can read the list when the app is closed.
-  private val prefs by lazy { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+  private val store by lazy { LockStore(context) }
 
   override fun getName() = NAME
 
@@ -47,14 +45,40 @@ class LockedAppsModule(private val context: ReactApplicationContext) :
   }
 
   override fun getLockedApps(promise: Promise) {
-    val packages = Arguments.createArray()
-    prefs.getStringSet(KEY, emptySet())?.forEach { packages.pushString(it) }
-    promise.resolve(packages)
+    val apps = Arguments.createArray()
+    store.lockedApps.forEach { packageName ->
+      val item = Arguments.createMap()
+      item.putString("packageName", packageName)
+      item.putDouble("unlockedUntil", store.unlockedUntil(packageName).toDouble())
+      apps.pushMap(item)
+    }
+    promise.resolve(apps)
   }
 
-  override fun setLockedApps(packages: ReadableArray) {
-    val names = (0 until packages.size()).mapNotNull { packages.getString(it) }.toSet()
-    prefs.edit().putStringSet(KEY, names).apply()
+  override fun setLockedApps(packageNames: ReadableArray) {
+    store.lockedApps =
+        (0 until packageNames.size()).mapNotNull { packageNames.getString(it) }.toSet()
+    LockService.startOrStop(context)
+  }
+
+  override fun unlockApp(packageName: String, minutes: Double) {
+    store.unlock(packageName, minutes.toInt())
+  }
+
+  // A session locks every app again, even ones unlocked with gems.
+  override fun sessionStarted(endsAt: Double) {
+    store.clearUnlocks()
+    store.sessionEndsAt = endsAt.toLong()
+  }
+
+  override fun sessionEnded() {
+    store.sessionEndsAt = 0
+  }
+
+  override fun openApp(packageName: String) {
+    context.packageManager.getLaunchIntentForPackage(packageName)?.let {
+      context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
   }
 
   // JavaScript cannot receive a picture directly, so the icon is sent as text:
@@ -67,8 +91,6 @@ class LockedAppsModule(private val context: ReactApplicationContext) :
 
   companion object {
     const val NAME = "NativeLockedApps"
-    const val PREFS = "lockedApps"
-    const val KEY = "packages"
     private const val ICON_SIZE = 96
   }
 }

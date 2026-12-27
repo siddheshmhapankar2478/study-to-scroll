@@ -2,7 +2,11 @@
 
 Earn Instagram time by studying. Android app (React Native) with a Node.js, Express and MySQL backend.
 
-Status: the API has register and login. The app does not call them yet.
+Lock the apps that distract you, earn gems by finishing 30-minute focus sessions, and spend gems to unlock an app for 10 minutes.
+
+![Demo of the whole loop](doc/media/demo.gif)
+
+Every screen and user flow, with screenshots: [doc/App_Walkthrough.md](doc/App_Walkthrough.md).
 
 ## Backend
 

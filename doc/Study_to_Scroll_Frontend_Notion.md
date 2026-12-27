@@ -193,6 +193,8 @@ Drawn on top of other apps, so it works when Study to Scroll is closed.
 
 ## 6. Permissions and the Native Part
 
+> **Built so far — the simple version.** A Kotlin foreground service (`LockService`) checks the open app once a second and covers a locked app with a full-screen message: **Open Study to Scroll** or **Close**. Unlocking happens on the Locked apps screen (**Unlock 10 min · 10 gems**), not on the lock screen itself. The service starts when the app opens and does not start by itself after the phone restarts.
+
 React Native draws the screens. Kotlin does three jobs React Native cannot:
 
 1. **Detect the open app** — checks about once a second which app is on screen.

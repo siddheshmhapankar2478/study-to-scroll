@@ -300,6 +300,11 @@ Calling it again for the same session returns the same result and pays nothing e
 
 ### 5.4 Unlocks
 
+> **Built so far — the simple version.** `POST /unlocks` takes `{ "packageName": "com.instagram.android" }`, spends 10 gems and returns `{ "minutes": 10, "balance": 20 }`.
+> - One option only: 10 minutes for 10 gems.
+> - Errors: `409 not_enough_gems`, and `409 session_active` during a focus session.
+> - The balance is gems earned minus gems spent. The server only takes the gems; the phone keeps the app open until the minutes run out.
+
 #### `POST /unlocks`
 
 The app never sends a gem amount.

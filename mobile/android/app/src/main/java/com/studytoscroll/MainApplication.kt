@@ -7,6 +7,7 @@ import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.common.assets.ReactFontManager
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
+import com.studytoscroll.lockedapps.LockService
 
 class MainApplication : Application(), ReactApplication {
 
@@ -26,5 +27,7 @@ class MainApplication : Application(), ReactApplication {
     // Lets JavaScript use fontFamily: 'Montserrat' with any fontWeight from 100 to 700.
     ReactFontManager.getInstance().addCustomFont(this, "Montserrat", R.font.montserrat)
     loadReactNative(this)
+    // The lock stops if the phone restarts or closes it. Opening the app starts it again.
+    LockService.startOrStop(this)
   }
 }

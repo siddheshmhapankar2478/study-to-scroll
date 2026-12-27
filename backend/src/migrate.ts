@@ -17,6 +17,15 @@ const tables = [
     gems_earned INT NOT NULL DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
   )`,
+  // One row each time gems are spent to unlock an app.
+  `CREATE TABLE IF NOT EXISTS unlocks (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    package_name VARCHAR(255) NOT NULL,
+    gems_spent INT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+  )`,
 ];
 
 export async function migrate() {

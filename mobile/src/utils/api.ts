@@ -20,7 +20,12 @@ export type Me = {
   balance: number;
   // The running session, or null.
   session: FocusSession | null;
-  rules: { sessionMinutes: number; gemsPerSession: number };
+  rules: {
+    sessionMinutes: number;
+    gemsPerSession: number;
+    unlockMinutes: number;
+    gemsPerUnlock: number;
+  };
 };
 
 // Calls the API and returns the reply. On any failure it throws an Error
@@ -72,3 +77,7 @@ export const startSession = () => request<{ session: FocusSession }>('POST', '/s
 // The server decides the result: gems if the full time has passed, 0 if not.
 export const endSession = () =>
   request<{ gemsEarned: number; balance: number }>('POST', '/sessions/end');
+
+// Spends gems to unlock one app. Fails if the user does not have enough.
+export const unlockApp = (packageName: string) =>
+  request<{ minutes: number; balance: number }>('POST', '/unlocks', { packageName });

@@ -28,13 +28,3 @@ export async function endSession(id: number, gemsEarned: number) {
   );
   return result.affectedRows === 1;
 }
-
-// The balance is not stored anywhere. It is added up from the sessions, so it
-// can never disagree with them.
-export async function getBalance(userId: number) {
-  const [rows] = await db.execute<RowDataPacket[]>(
-    'SELECT COALESCE(SUM(gems_earned), 0) AS balance FROM sessions WHERE user_id = ?',
-    [userId],
-  );
-  return Number(rows[0]?.balance);
-}

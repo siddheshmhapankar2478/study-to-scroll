@@ -1,12 +1,8 @@
 import { config } from '../config';
-import { GEMS_PER_SESSION } from '../constants';
+import { GEMS_PER_SESSION, GEMS_PER_UNLOCK, UNLOCK_MINUTES } from '../constants';
 import { ApiError } from '../errors';
-import {
-  createSession,
-  endSession,
-  findActiveSession,
-  getBalance,
-} from '../repositories/sessionRepository';
+import { getBalance, spendGems } from '../repositories/gemRepository';
+import { createSession, endSession, findActiveSession } from '../repositories/sessionRepository';
 import { findUserById } from '../repositories/userRepository';
 
 const SESSION_SECONDS = config.sessionMinutes * 60;
@@ -29,7 +25,12 @@ export async function getMe(userId: number) {
     user,
     balance: await getBalance(userId),
     session: session ? describeSession(session) : null,
-    rules: { sessionMinutes: config.sessionMinutes, gemsPerSession: GEMS_PER_SESSION },
+    rules: {
+      sessionMinutes: config.sessionMinutes,
+      gemsPerSession: GEMS_PER_SESSION,
+      unlockMinutes: UNLOCK_MINUTES,
+      gemsPerUnlock: GEMS_PER_UNLOCK,
+    },
   };
 }
 
@@ -50,4 +51,20 @@ export async function endActiveSession(userId: number) {
     throw new ApiError(409, 'no_active_session', 'No session is running');
   }
   return { gemsEarned, balance: await getBalance(userId) };
+}
+
+// Spends gems to unlock one locked app for a few minutes. The server only
+// takes the gems. The phone keeps the app open until the minutes run out.
+export async function unlockApp(userId: number, packageName: string) {
+  if (await findActiveSession(userId)) {
+    throw new ApiError(409, 'session_active', 'End your focus session before unlocking an app');
+  }
+  if (!(await spendGems(userId, packageName, GEMS_PER_UNLOCK))) {
+    throw new ApiError(
+      409,
+      'not_enough_gems',
+      `You need ${GEMS_PER_UNLOCK} gems. Finish a focus session to earn more.`,
+    );
+  }
+  return { minutes: UNLOCK_MINUTES, balance: await getBalance(userId) };
 }
